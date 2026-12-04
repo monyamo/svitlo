@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Светка</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:#f5f2ec; --card:#ffffff; --ink:#1c2230; --muted:#6c7488; --line:#e7e2d8;
+  --on:#f4b400; --off:#2d3b6b; --maybe:#9aa5bd; --cell-off:#e8ebf3; --ok:#1f9d63; --bad:#d6453d;
+  --chip:#eef0f6; --shadow:0 1px 2px rgba(28,34,48,.06),0 8px 24px rgba(28,34,48,.06);
+}
+:root[data-theme="dark"]{
+  --bg:#0d1220; --card:#161d30; --ink:#e9edf7; --muted:#8e98b3; --line:#232c45;
+  --on:#ffc53d; --off:#4a5d9c; --maybe:#6b7691; --cell-off:#232c45; --ok:#3ddc97; --bad:#ff6b61;
+  --chip:#1f2842; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding:max(12px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
+header{display:flex;align-items:center;gap:10px;padding:6px 0 14px}
+header h1{font-size:22px;margin:0;flex:1;letter-spacing:-.01em}
+header h1 small{display:block;font-size:13px;font-weight:400;color:var(--muted);letter-spacing:0}
+.ib{border:0;background:var(--card);color:var(--ink);width:40px;height:40px;border-radius:12px;box-shadow:var(--shadow);font-size:18px;cursor:pointer}
+.ib:active{transform:scale(.95)}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:1px solid var(--line);background:transparent;color:var(--ink);padding:8px 14px;border-radius:999px;font-size:14px;cursor:pointer}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.card{background:var(--card);border-radius:22px;padding:18px;box-shadow:var(--shadow);margin-bottom:14px}
+.where{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:13px}
+.where b{color:var(--ink);font-weight:600;font-size:15px}
+.hero{font-size:34px;font-weight:750;letter-spacing:-.02em;margin:10px 0 2px;display:flex;align-items:center;gap:10px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 5px color-mix(in srgb,var(--ok) 22%,transparent)}
+.hero.off .dot{background:var(--bad);box-shadow:0 0 0 5px color-mix(in srgb,var(--bad) 22%,transparent)}
+.hero.maybe .dot{background:var(--maybe);box-shadow:none}
+.next{color:var(--muted);font-size:15px}.next b{color:var(--ink)}
+.day{margin-top:20px}
+.dayhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.dayhead h3{margin:0;font-size:16px}.dayhead span{color:var(--muted);font-size:13px}
+.bar{position:relative;display:grid;grid-template-columns:repeat(48,1fr);gap:1.5px;height:42px}
+.c{border-radius:3px;background:var(--on);cursor:pointer}
+.c.o{background:var(--off)}
+.c.m{background:repeating-linear-gradient(135deg,var(--maybe) 0 3px,transparent 3px 6px),var(--cell-off)}
+.c.sel{outline:2px solid var(--ink);outline-offset:1px}
+.now{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--bad);border-radius:2px;pointer-events:none}
+.now::before{content:"";position:absolute;top:-3px;left:-3px;width:8px;height:8px;border-radius:50%;background:var(--bad)}
+.axis{position:relative;height:18px;margin-top:6px;color:var(--muted);font-size:11px}
+.axis span{position:absolute;transform:translateX(-50%)}
+.axis span:first-child{transform:none}.axis span:last-child{transform:translateX(-100%)}
+.axis i{position:absolute;top:-4px;width:1px;height:4px;background:var(--line)}
+.tip{min-height:20px;margin-top:6px;font-size:13px;color:var(--muted)}
+.list{margin-top:6px;display:grid;gap:6px}
+.row{display:flex;align-items:center;gap:10px;font-size:16px;font-variant-numeric:tabular-nums}
+.chip{font-size:11px;font-weight:700;letter-spacing:.04em;padding:3px 8px;border-radius:8px;background:var(--off);color:#fff}
+.chip.m{background:var(--maybe)}
+.row em{margin-left:auto;font-style:normal;color:var(--muted);font-size:13px}
+.none{color:var(--ok);font-size:15px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-2px;margin-right:5px;background:var(--on)}
+.legend i.o{background:var(--off)}
+.legend i.m{background:repeating-linear-gradient(135deg,var(--maybe) 0 2px,transparent 2px 4px),var(--cell-off)}
+.foot{color:var(--muted);font-size:12px;text-align:center;padding:6px 8px;line-height:1.5}
+.warn{background:color-mix(in srgb,var(--on) 18%,var(--card));border-radius:14px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+.empty{text-align:center;color:var(--muted);padding:40px 10px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Светка<small id="sub"></small></h1>
+  <button class="ib" id="refresh" aria-label="refresh">⟳</button>
+  <button class="ib" id="theme" aria-label="theme">◐</button>
+</header>
+<div class="tabs" id="tabs" role="tablist"></div>
+<main id="main"><div class="empty">…</div></main>
+<div class="foot" id="foot"></div>
+<script>
+var REGIONS = {"odesa": {"n": "Одесса и обл.", "ua": "Одеса та обл.", "url": "https://raw.githubusercontent.com/Baskerville42/outage-data-ua/main/data/odesa.json", "alt": ["https://raw.githubusercontent.com/mrkaktuz/outages-data/data/dtek-oem.json"]}, "kyiv": {"n": "Киев", "ua": "Київ", "url": "https://raw.githubusercontent.com/Baskerville42/outage-data-ua/main/data/kyiv.json", "alt": ["https://raw.githubusercontent.com/mrkaktuz/outages-data/data/dtek-kem.json"]}, "kyivobl": {"n": "Киевская обл.", "ua": "Київська обл.", "url": "https://raw.githubusercontent.com/Baskerville42/outage-data-ua/main/data/kyiv-region.json", "alt": ["https://raw.githubusercontent.com/mrkaktuz/outages-data/data/dtek-krem.json"]}, "dnipro": {"n": "Днепр и обл.", "ua": "Дніпро та обл.", "url": "https://raw.githubusercontent.com/Baskerville42/outage-data-ua/main/data/dnipro.json", "alt": ["https://raw.githubusercontent.com/mrkaktuz/outages-data/data/dtek-dnem.json"]}, "lviv": {"n": "Львов и обл.", "ua": "Львів та обл.", "url": "https://raw.githubusercontent.com/yaroslav2901/OE_OUTAGE_DATA/main/data/Lvivoblenerho.json"}, "kharkiv": {"n": "Харьков и обл.", "ua": "Харків та обл.", "url": "https://raw.githubusercontent.com/yaroslav2901/OE_OUTAGE_DATA/main/data/Kharkivoblenerho.json"}, "zap": {"n": "Запорожье и обл.", "ua": "Запоріжжя та обл.", "url": "https://raw.githubusercontent.com/yaroslav2901/OE_OUTAGE_DATA/main/data/Zaporizhzhiaoblenergo.json"}, "vin": {"n": "Винница и обл.", "ua": "Вінниця та обл.", "url": "https://raw.githubusercontent.com/olnet93/gpv-voe-vinnytsia/main/data/Vinnytsiaoblenerho.json"}, "poltava": {"n": "Полтава и обл.", "ua": "Полтава та обл.", "url": "https://raw.githubusercontent.com/yaroslav2901/OE_OUTAGE_DATA/main/data/Poltavaoblenergo.json"}, "cherkasy": {"n": "Черкассы и обл.", "ua": "Черкаси та обл.", "url": "https://raw.githubusercontent.com/yaroslav2901/OE_OUTAGE_DATA/main/data/Cherkasyoblenergo.json"}, "chernih": {"n": "Чернигов и обл.", "ua": "Чернігів та обл.", "url": "https://raw.githubusercontent.com/yaroslav2901/OE_OUTAGE_DATA/main/data/Chernihivoblenergo.json"}, "zhytomyr": {"n": "Житомир и обл.", "ua": "Житомир та обл.", "url": "https://raw.githubusercontent.com/yaroslav2901/OE_OUTAGE_DATA/main/data/Zhytomyroblenergo.json"}, "rivne": {"n": "Ровно и обл.", "ua": "Рівне та обл.", "url": "https://raw.githubusercontent.com/yaroslav2901/OE_OUTAGE_DATA/main/data/Rivneoblenergo.json"}, "ternopil": {"n": "Тернополь и обл.", "ua": "Тернопіль та обл.", "url": "https://raw.githubusercontent.com/yaroslav2901/OE_OUTAGE_DATA/main/data/Ternopiloblenerho.json"}, "frank": {"n": "Ивано-Франковск и обл.", "ua": "Івано-Франківськ та обл.", "url": "https://raw.githubusercontent.com/yaroslav2901/OE_OUTAGE_DATA/main/data/Prykarpattiaoblenerho.json"}, "zakarp": {"n": "Ужгород и Закарпатье", "ua": "Ужгород та Закарпаття", "url": "https://raw.githubusercontent.com/yaroslav2901/OE_OUTAGE_DATA/main/data/Zakarpattiaoblenerho.json"}, "khmel": {"n": "Хмельницкий и обл.", "ua": "Хмельницький та обл.", "url": "https://raw.githubusercontent.com/yaroslav2901/OE_OUTAGE_DATA/main/data/Khmelnytskoblenerho.json"}};
+var TXT = {
+  ru:{sub:'графики отключений',on:'Свет есть',off:'Света нет',maybe:'Возможно отключение',today:'Сегодня',tomorrow:'Завтра',
+      offAt:'Отключат в ',onAt:'Включат в ',via:' · через ',total:'без света ',none:'Отключений нет ✓',nopub:'График ещё не опубликован',
+      noneUntil:'Отключений до конца дня нет',q:'очередь ',legOn:'свет есть',legOff:'нет света',legMaybe:'возможно',
+      upd:'График обновлён: ',chk:'проверено ',ago:' назад',failed:'Не удалось загрузить график',stale:'Источник давно не обновлялся — сайт ДТЭК может показывать свежее.',
+      open:'Откройте приложение кнопкой в боте — тогда здесь будут ваши объекты.',h:' ч',m:' мин',tipOn:'есть свет',tipOff:'нет света',tipMaybe:'возможно отключение',
+      noreg:'График для этой области пока недоступен',src:'Данные: открытые копии сайтов облэнерго, CC BY 4.0'},
+  uk:{sub:'графіки відключень',on:'Світло є',off:'Світла немає',maybe:'Можливе відключення',today:'Сьогодні',tomorrow:'Завтра',
+      offAt:'Вимкнуть о ',onAt:'Увімкнуть о ',via:' · через ',total:'без світла ',none:'Відключень немає ✓',nopub:'Графік ще не опубліковано',
+      noneUntil:'Відключень до кінця дня немає',q:'черга ',legOn:'світло є',legOff:'немає світла',legMaybe:'можливо',
+      upd:'Графік оновлено: ',chk:'перевірено ',ago:' тому',failed:'Не вдалося завантажити графік',stale:'Джерело давно не оновлювалося — сайт ДТЕК може показувати свіжіше.',
+      open:'Відкрийте застосунок кнопкою в боті — тоді тут будуть ваші об’єкти.',h:' год',m:' хв',tipOn:'світло є',tipOff:'немає світла',tipMaybe:'можливе відключення',
+      noreg:'Графік для цієї області поки недоступний',src:'Дані: відкриті копії сайтів обленерго, CC BY 4.0'}
+};
+var P = new URLSearchParams(location.search), L = P.get('l') === 'uk' ? 'uk' : 'ru', X = TXT[L];
+var objs = []; try { objs = JSON.parse(P.get('d') || '[]').filter(function (o) { return o && REGIONS[o.r]; }); } catch (e) {}
+var tg = window.Telegram && Telegram.WebApp;
+var CODES = {yes:'11',no:'00',first:'01',second:'10',maybe:'mm',mfirst:'m1',msecond:'1m'};
+var cache = {}, sel = 0, lastLoad = 0;
+
+/* ---- тема: авто / светлая / тёмная ---- */
+var mode = 'auto'; try { mode = localStorage.getItem('svitlo-theme') || 'auto'; } catch (e) {}
+function applyTheme() {
+  var dark = mode === 'dark' || (mode === 'auto' && ((tg && tg.colorScheme === 'dark') || (!tg && matchMedia('(prefers-color-scheme: dark)').matches)));
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  document.getElementById('theme').textContent = mode === 'auto' ? '◐' : dark ? '☾' : '☀';
+  if (tg) { try { tg.setHeaderColor(dark ? '#0d1220' : '#f5f2ec'); tg.setBackgroundColor(dark ? '#0d1220' : '#f5f2ec'); } catch (e) {} }
+}
+document.getElementById('theme').onclick = function () {
+  mode = mode === 'auto' ? 'light' : mode === 'light' ? 'dark' : 'auto';
+  try { localStorage.setItem('svitlo-theme', mode); } catch (e) {}
+  applyTheme();
+};
+if (tg) { tg.ready(); tg.expand(); }
+
+/* ---- время по Киеву ---- */
+var fmtD = new Intl.DateTimeFormat('en-CA', {timeZone:'Europe/Kyiv', year:'numeric', month:'2-digit', day:'2-digit'});
+var fmtT = new Intl.DateTimeFormat('en-GB', {timeZone:'Europe/Kyiv', hour:'2-digit', minute:'2-digit', hourCycle:'h23'});
+function kDate(ms) { return fmtD.format(new Date(ms)); }
+function kMin(ms) { var p = fmtT.format(new Date(ms)).split(':'); return +p[0] * 60 + +p[1]; }
+function pad(n) { return (n < 10 ? '0' : '') + n; }
+function clock(slot) { return pad(Math.floor(slot / 2) % 24) + ':' + (slot % 2 ? '30' : '00'); }
+function dur(min) { var h = Math.floor(min / 60), m = min % 60; return (h ? h + X.h : '') + (h && m ? ' ' : '') + (m || !h ? m + X.m : ''); }
+
+/* ---- данные ---- */
+function slots(hours) {
+  var s = '';
+  for (var h = 1; h <= 24; h++) s += CODES[hours[String(h)]] || '11';
+  return s;
+}
+function factTime(d) {
+  var m = /(\d+)\.(\d+)\.(\d+)\s+(\d+):(\d+)/.exec(String(d && d.fact && d.fact.update || ''));
+  return m ? Date.UTC(+m[3], +m[2] - 1, +m[1], +m[4], +m[5]) : 0;
+}
+function load(r) {
+  var urls = [REGIONS[r].url].concat(REGIONS[r].alt || []), bust = '?t=' + Math.floor(Date.now() / 60000);
+  return Promise.all(urls.map(function (u) {
+    return fetch(u + bust, {cache:'no-store'}).then(function (x) { return x.json(); }).then(function (d) {
+      if (!d.fact && d.raw && d.raw.fact) d = {fact: d.raw.fact};
+      return d.fact && d.fact.data ? d : null;
+    }).catch(function () { return null; });
+  })).then(function (list) {
+    var best = null;
+    list.forEach(function (d) { if (d && (!best || factTime(d) > factTime(best))) best = d; });
+    return best;
+  });
+}
+// сегодня и завтра: {today: {'2.1': slots}, tomorrow: ...}
+function days(d) {
+  var out = {today:null, tomorrow:null}, now = Date.now(), t = kDate(now), tm = kDate(now + 86400000);
+  Object.keys(d.fact.data).forEach(function (key) {
+    var date = kDate(Number(key) * 1000 + 12 * 3600000), kind = date === t ? 'today' : date === tm ? 'tomorrow' : null;
+    if (!kind) return;
+    var q = {};
+    Object.keys(d.fact.data[key]).forEach(function (g) { q[g.replace('GPV', '')] = slots(d.fact.data[key][g]); });
+    out[kind] = {q:q, ts:Number(key), date:date};
+  });
+  return out;
+}
+function runs(s, v) {
+  var out = [], st = -1;
+  for (var i = 0; i <= 48; i++) {
+    var hit = i < 48 && s.charAt(i) === v;
+    if (hit && st < 0) st = i;
+    if (!hit && st >= 0) { out.push([st, i]); st = -1; }
+  }
+  return out;
+}
+
+/* ---- отрисовка ---- */
+function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
+function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+function dayBlock(title, s, dateLabel, isToday) {
+  var box = el('div', 'day');
+  var offN = (s ? s.split('0').length - 1 : 0) * 30;
+  box.appendChild(el('div', 'dayhead', '<h3>' + title + ' <span>' + dateLabel + '</span></h3><span>' + (s ? (offN ? X.total + dur(offN) : '') : '') + '</span>'));
+  if (!s) { box.appendChild(el('div', 'next', X.nopub)); return box; }
+  var bar = el('div', 'bar'), tip = el('div', 'tip', '&nbsp;');
+  for (var i = 0; i < 48; i++) (function (i) {
+    var ch = s.charAt(i), c = el('div', 'c ' + (ch === '0' ? 'o' : ch === 'm' ? 'm' : ''));
+    c.onclick = function () {
+      Array.prototype.forEach.call(bar.children, function (x) { x.classList.remove('sel'); });
+      c.classList.add('sel');
+      tip.textContent = clock(i) + '–' + clock(i + 1) + ' · ' + (ch === '0' ? X.tipOff : ch === 'm' ? X.tipMaybe : X.tipOn);
+    };
+    bar.appendChild(c);
+  })(i);
+  if (isToday) { var n = el('div', 'now'); n.style.left = 'calc(' + (kMin(Date.now()) / 1440 * 100) + '% - 1px)'; bar.appendChild(n); }
+  box.appendChild(bar);
+  var ax = el('div', 'axis');
+  for (var h = 0; h <= 24; h += 3) { var sp = el('span', '', pad(h)); sp.style.left = (h / 24 * 100) + '%'; ax.appendChild(sp); }
+  for (var k = 1; k < 24; k++) { if (k % 3) { var tk = el('i'); tk.style.left = (k / 24 * 100) + '%'; ax.appendChild(tk); } }
+  box.appendChild(ax);
+  box.appendChild(tip);
+  var list = el('div', 'list'), any = false;
+  runs(s, '0').forEach(function (r) { any = true; list.appendChild(el('div', 'row', '<span class="chip">OFF</span>' + clock(r[0]) + '–' + clock(r[1]) + '<em>' + dur((r[1] - r[0]) * 30) + '</em>')); });
+  runs(s, 'm').forEach(function (r) { any = true; list.appendChild(el('div', 'row', '<span class="chip m">?</span>' + clock(r[0]) + '–' + clock(r[1]) + '<em>' + dur((r[1] - r[0]) * 30) + '</em>')); });
+  if (!any) list.appendChild(el('div', 'none', X.none));
+  box.appendChild(list);
+  return box;
+}
+
+function hero(s) {
+  var min = kMin(Date.now()), i = Math.min(47, Math.floor(min / 30)), st = s.charAt(i), j = i, h = el('div');
+  while (j < 48 && s.charAt(j) === st) j++;
+  var cls = st === '0' ? 'off' : st === 'm' ? 'maybe' : '', title = st === '0' ? X.off : st === 'm' ? X.maybe : X.on;
+  var line;
+  if (st === '1') {
+    var nx = s.indexOf('0', i);
+    line = nx < 0 ? X.noneUntil : X.offAt + '<b>' + clock(nx) + '</b>' + X.via + dur(nx * 30 - min);
+  } else {
+    line = X.onAt + '<b>' + (j >= 48 ? '24:00' : clock(j)) + '</b>' + X.via + dur(j * 30 - min);
+  }
+  h.appendChild(el('div', 'hero ' + cls, '<span class="dot"></span>' + title));
+  h.appendChild(el('div', 'next', line));
+  return h;
+}
+
+function render() {
+  var main = document.getElementById('main'), tabs = document.getElementById('tabs');
+  document.getElementById('sub').textContent = X.sub;
+  if (!objs.length) { tabs.innerHTML = ''; main.innerHTML = '<div class="empty">' + X.open + '</div>'; return; }
+  tabs.innerHTML = '';
+  if (objs.length > 1) objs.forEach(function (o, i) {
+    var b = el('button', 'tab', esc(o.n)); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', i === sel);
+    b.onclick = function () { sel = i; render(); };
+    tabs.appendChild(b);
+  });
+  var o = objs[sel], reg = REGIONS[o.r], d = cache[o.r];
+  main.innerHTML = '';
+  var card = el('div', 'card');
+  card.appendChild(el('div', 'where', '<b>' + esc(o.n) + '</b><span>' + esc(L === 'uk' ? reg.ua : reg.n) + ' · ' + X.q + esc(o.q) + '</span>'));
+  if (o.a) card.appendChild(el('div', 'where', '<span>📍 ' + esc(o.a) + '</span>'));
+  if (d === undefined) { card.appendChild(el('div', 'empty', '…')); }
+  else if (!d) { card.appendChild(el('div', 'empty', X.failed)); }
+  else {
+    var dd = days(d), t = dd.today && dd.today.q[o.q], tm = dd.tomorrow && dd.tomorrow.q[o.q];
+    var age = (Date.parse(kDate(Date.now()) + 'T00:00:00Z') + kMin(Date.now()) * 60000 - factTime(d)) / 60000;
+    if (t) card.appendChild(hero(t));
+    if (factTime(d) && age > 180) main.appendChild(el('div', 'warn', '⚠️ ' + X.stale));
+    card.appendChild(dayBlock(X.today, t, dd.today ? dd.today.date.slice(8) + '.' + dd.today.date.slice(5, 7) : '', true));
+    card.appendChild(dayBlock(X.tomorrow, tm, dd.tomorrow ? dd.tomorrow.date.slice(8) + '.' + dd.tomorrow.date.slice(5, 7) : '', false));
+    card.appendChild(el('div', 'legend', '<span><i></i>' + X.legOn + '</span><span><i class="o"></i>' + X.legOff + '</span><span><i class="m"></i>' + X.legMaybe + '</span>'));
+  }
+  main.appendChild(card);
+  var d2 = cache[o.r];
+  document.getElementById('foot').innerHTML = (d2 && d2.fact && d2.fact.update ? X.upd + esc(d2.fact.update) + ' · ' : '') + (lastLoad ? X.chk + Math.max(0, Math.round((Date.now() - lastLoad) / 60000)) + X.m + X.ago : '') + '<br>' + X.src;
+}
+
+function refresh() {
+  var need = {}; objs.forEach(function (o) { need[o.r] = true; });
+  return Promise.all(Object.keys(need).map(function (r) { return load(r).then(function (d) { cache[r] = d; }); })).then(function () { lastLoad = Date.now(); render(); });
+}
+document.getElementById('refresh').onclick = function () { refresh(); };
+applyTheme();
+render();
+refresh();
+setInterval(refresh, 60000);
+setInterval(render, 30000);
+</script>
+</body>
+</html>
