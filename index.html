@@ -63,7 +63,30 @@ header h1 small{display:block;font-size:13px;font-weight:400;color:var(--muted);
 .legend i.m{background:repeating-linear-gradient(135deg,var(--maybe) 0 2px,transparent 2px 4px),var(--cell-off)}
 .foot{color:var(--muted);font-size:12px;text-align:center;padding:6px 8px;line-height:1.5}
 .warn{background:color-mix(in srgb,var(--on) 18%,var(--card));border-radius:14px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+.seg-ctl{display:inline-flex;background:var(--chip);border-radius:12px;padding:3px;margin-top:14px}
+.seg-ctl button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;padding:6px 14px;border-radius:9px;cursor:pointer}
+.seg-ctl button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:10px}
+.g{font-size:12px;text-align:center;padding:8px 0;border-radius:8px;font-variant-numeric:tabular-nums;cursor:pointer;background:color-mix(in srgb,var(--on) 20%,var(--card));color:var(--ink)}
+.g.o{background:var(--off);color:#fff}
+.g.m{background:repeating-linear-gradient(135deg,var(--maybe) 0 3px,transparent 3px 6px),var(--cell-off)}
+.g.cur{outline:2px solid var(--bad);outline-offset:1px;font-weight:700}
+.dial{max-width:270px;margin:6px auto 0}
+.dial svg{width:100%;height:auto;display:block;overflow:visible}
+.seg{cursor:pointer;stroke:none}
+.seg.n{fill:var(--on)}.seg.o{fill:var(--off)}.seg.m{fill:var(--maybe)}
+.seg.sel{stroke:var(--ink);stroke-width:2}
+.dl{fill:var(--muted);font-size:10px;font-variant-numeric:tabular-nums}
+.needle{stroke:var(--bad);stroke-width:2;stroke-linecap:round}.needle-dot{fill:var(--bad)}
+.dc1{fill:var(--ink);font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.dc2{fill:var(--muted);font-size:9px}
 .empty{text-align:center;color:var(--muted);padding:40px 10px}
+.form{display:grid;gap:10px;margin-top:14px}
+.form select,.form input{width:100%;font:inherit;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.btn{border:0;border-radius:12px;padding:13px;font:inherit;font-weight:600;background:var(--ink);color:var(--bg);cursor:pointer}
+.btn:disabled{opacity:.4}
+.link{background:none;border:0;color:var(--muted);font:inherit;font-size:13px;margin-top:12px;cursor:pointer;text-decoration:underline}
+.hint{color:var(--muted);font-size:13px;margin:0 0 4px}
 </style>
 </head>
 <body>
@@ -80,22 +103,44 @@ var REGIONS = {"odesa": {"n": "Одесса и обл.", "ua": "Одеса та 
 var TXT = {
   ru:{sub:'графики отключений',on:'Свет есть',off:'Света нет',maybe:'Возможно отключение',today:'Сегодня',tomorrow:'Завтра',
       offAt:'Отключат в ',onAt:'Включат в ',via:' · через ',total:'без света ',none:'Отключений нет ✓',nopub:'График ещё не опубликован',
-      noneUntil:'Отключений до конца дня нет',q:'очередь ',legOn:'свет есть',legOff:'нет света',legMaybe:'возможно',
+      noneUntil:'Отключений до конца дня нет',q:'очередь ',segBar:'Полоса',segDial:'Круг',legOn:'свет есть',legOff:'нет света',legMaybe:'возможно',
       upd:'График обновлён: ',chk:'проверено ',ago:' назад',failed:'Не удалось загрузить график',stale:'Источник давно не обновлялся — сайт ДТЭК может показывать свежее.',
-      open:'Откройте приложение кнопкой в боте — тогда здесь будут ваши объекты.',h:' ч',m:' мин',tipOn:'есть свет',tipOff:'нет света',tipMaybe:'возможно отключение',
+      open:'Добавьте свой адрес. Если откроете приложение кнопкой «📊 График» в боте, объекты подтянутся сами.',add:'Добавить объект',region:'Город / область',queue:'Очередь',name:'Название (например, Дом)',save:'Сохранить',del:'Удалить объект',pickq:'— выберите —',loadq:'Загружаю очереди…',plus:'＋',h:' ч',m:' мин',tipOn:'есть свет',tipOff:'нет света',tipMaybe:'возможно отключение',
       noreg:'График для этой области пока недоступен',src:'Данные: открытые копии сайтов облэнерго, CC BY 4.0'},
   uk:{sub:'графіки відключень',on:'Світло є',off:'Світла немає',maybe:'Можливе відключення',today:'Сьогодні',tomorrow:'Завтра',
       offAt:'Вимкнуть о ',onAt:'Увімкнуть о ',via:' · через ',total:'без світла ',none:'Відключень немає ✓',nopub:'Графік ще не опубліковано',
-      noneUntil:'Відключень до кінця дня немає',q:'черга ',legOn:'світло є',legOff:'немає світла',legMaybe:'можливо',
+      noneUntil:'Відключень до кінця дня немає',q:'черга ',segBar:'Смуга',segDial:'Коло',legOn:'світло є',legOff:'немає світла',legMaybe:'можливо',
       upd:'Графік оновлено: ',chk:'перевірено ',ago:' тому',failed:'Не вдалося завантажити графік',stale:'Джерело давно не оновлювалося — сайт ДТЕК може показувати свіжіше.',
-      open:'Відкрийте застосунок кнопкою в боті — тоді тут будуть ваші об’єкти.',h:' год',m:' хв',tipOn:'світло є',tipOff:'немає світла',tipMaybe:'можливе відключення',
+      open:'Додайте свою адресу. Якщо відкриєте застосунок кнопкою «📊 Графік» у боті, об’єкти підтягнуться самі.',add:'Додати об’єкт',region:'Місто / область',queue:'Черга',name:'Назва (наприклад, Дім)',save:'Зберегти',del:'Видалити об’єкт',pickq:'— оберіть —',loadq:'Завантажую черги…',plus:'＋',h:' год',m:' хв',tipOn:'світло є',tipOff:'немає світла',tipMaybe:'можливе відключення',
       noreg:'Графік для цієї області поки недоступний',src:'Дані: відкриті копії сайтів обленерго, CC BY 4.0'}
 };
 var P = new URLSearchParams(location.search), L = P.get('l') === 'uk' ? 'uk' : 'ru', X = TXT[L];
 var objs = []; try { objs = JSON.parse(P.get('d') || '[]').filter(function (o) { return o && REGIONS[o.r]; }); } catch (e) {}
 var tg = window.Telegram && Telegram.WebApp;
 var CODES = {yes:'11',no:'00',first:'01',second:'10',maybe:'mm',mfirst:'m1',msecond:'1m'};
-var cache = {}, sel = 0, lastLoad = 0;
+var cache = {}, sel = 0, lastLoad = 0, adding = false, view = 'bar';
+try { view = localStorage.getItem('svitlo-view') === 'dial' ? 'dial' : 'bar'; } catch (e) {}
+function saved() { try { return JSON.parse(localStorage.getItem('svitlo-objs') || '[]').filter(function (o) { return o && REGIONS[o.r]; }); } catch (e) { return []; } }
+var cloud = tg && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9') ? tg.CloudStorage : null;
+// объекты хранятся и на телефоне, и в облаке Telegram (одинаково для кнопки меню и кнопки бота, на всех устройствах)
+function keep() {
+  try { localStorage.setItem('svitlo-objs', JSON.stringify(objs)); } catch (e) {}
+  try { if (cloud) cloud.setItem('svitlo-objs', JSON.stringify(objs), function () {}); } catch (e) {}
+}
+function boot() {
+  if (objs.length) { keep(); return start(); }
+  var done = false;
+  function fin(list) { if (done) return; done = true; objs = list && list.length ? list : saved(); start(); }
+  if (!cloud) return fin(null);
+  setTimeout(function () { fin(null); }, 1500);
+  try {
+    cloud.getItem('svitlo-objs', function (err, v) {
+      var l = []; try { l = JSON.parse(v || '[]').filter(function (o) { return o && REGIONS[o.r]; }); } catch (e) {}
+      fin(l);
+    });
+  } catch (e) { fin(null); }
+}
+function start() { applyTheme(); render(); refresh(); setInterval(refresh, 60000); setInterval(render, 30000); }
 
 /* ---- тема: авто / светлая / тёмная ---- */
 var mode = 'auto'; try { mode = localStorage.getItem('svitlo-theme') || 'auto'; } catch (e) {}
@@ -170,27 +215,79 @@ function runs(s, v) {
 function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
 function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 
+var NS = 'http://www.w3.org/2000/svg';
+function svg(tag, attrs) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); return e; }
+function pol(r, a) { return [(110 + r * Math.sin(a)).toFixed(2), (110 - r * Math.cos(a)).toFixed(2)]; }
+
+// круговой циферблат на 24 часа: 00 сверху, по часовой стрелке
+function dial(s, isToday, tip, offN, label) {
+  var w = el('div', 'dial'), root = svg('svg', {viewBox:'0 0 220 220', role:'img'});
+  for (var i = 0; i < 48; i++) (function (i) {
+    var a0 = i / 48 * 2 * Math.PI + .012, a1 = (i + 1) / 48 * 2 * Math.PI - .012, R = 86, r = 56;
+    var p0 = pol(R, a0), p1 = pol(R, a1), p2 = pol(r, a1), p3 = pol(r, a0), ch = s.charAt(i);
+    var d = 'M' + p0 + 'A' + R + ' ' + R + ' 0 0 1 ' + p1 + 'L' + p2 + 'A' + r + ' ' + r + ' 0 0 0 ' + p3 + 'Z';
+    var seg = svg('path', {d:d, 'class':'seg ' + (ch === '0' ? 'o' : ch === 'm' ? 'm' : 'n')});
+    seg.addEventListener('click', function () {
+      Array.prototype.forEach.call(root.querySelectorAll('.seg'), function (x) { x.classList.remove('sel'); });
+      seg.classList.add('sel');
+      tip.textContent = clock(i) + '–' + clock(i + 1) + ' · ' + (ch === '0' ? X.tipOff : ch === 'm' ? X.tipMaybe : X.tipOn);
+    });
+    root.appendChild(seg);
+  })(i);
+  for (var h = 0; h < 24; h += 3) {
+    var q = pol(99, h / 24 * 2 * Math.PI), t = svg('text', {x:q[0], y:q[1], 'class':'dl', 'text-anchor':'middle', 'dominant-baseline':'central'});
+    t.textContent = pad(h); root.appendChild(t);
+  }
+  if (isToday) {
+    var an = kMin(Date.now()) / 1440 * 2 * Math.PI, n0 = pol(50, an), n1 = pol(92, an);
+    root.appendChild(svg('line', {x1:n0[0], y1:n0[1], x2:n1[0], y2:n1[1], 'class':'needle'}));
+    root.appendChild(svg('circle', {cx:n1[0], cy:n1[1], r:3.5, 'class':'needle-dot'}));
+  }
+  var c1 = svg('text', {x:110, y:104, 'class':'dc1', 'text-anchor':'middle'}); c1.textContent = isToday ? pad(Math.floor(kMin(Date.now()) / 60)) + ':' + pad(kMin(Date.now()) % 60) : X.tomorrow;
+  var c2 = svg('text', {x:110, y:124, 'class':'dc2', 'text-anchor':'middle'}); c2.textContent = offN ? X.total + dur(offN) : X.none.replace(' ✓', '');
+  root.appendChild(c1); root.appendChild(c2);
+  w.appendChild(root);
+  return w;
+}
+
+// подробная сетка: каждые 30 минут — своя ячейка с временем
+function slotGrid(s, isToday, tip) {
+  var g = el('div', 'grid'), cur = isToday ? Math.floor(kMin(Date.now()) / 30) : -1;
+  for (var i = 0; i < 48; i++) (function (i) {
+    var ch = s.charAt(i), c = el('div', 'g ' + (ch === '0' ? 'o' : ch === 'm' ? 'm' : 'n') + (i === cur ? ' cur' : ''), clock(i));
+    c.onclick = function () { tip.textContent = clock(i) + '–' + clock(i + 1) + ' · ' + (ch === '0' ? X.tipOff : ch === 'm' ? X.tipMaybe : X.tipOn); };
+    g.appendChild(c);
+  })(i);
+  return g;
+}
+
 function dayBlock(title, s, dateLabel, isToday) {
   var box = el('div', 'day');
   var offN = (s ? s.split('0').length - 1 : 0) * 30;
   box.appendChild(el('div', 'dayhead', '<h3>' + title + ' <span>' + dateLabel + '</span></h3><span>' + (s ? (offN ? X.total + dur(offN) : '') : '') + '</span>'));
   if (!s) { box.appendChild(el('div', 'next', X.nopub)); return box; }
-  var bar = el('div', 'bar'), tip = el('div', 'tip', '&nbsp;');
-  for (var i = 0; i < 48; i++) (function (i) {
-    var ch = s.charAt(i), c = el('div', 'c ' + (ch === '0' ? 'o' : ch === 'm' ? 'm' : ''));
-    c.onclick = function () {
-      Array.prototype.forEach.call(bar.children, function (x) { x.classList.remove('sel'); });
-      c.classList.add('sel');
-      tip.textContent = clock(i) + '–' + clock(i + 1) + ' · ' + (ch === '0' ? X.tipOff : ch === 'm' ? X.tipMaybe : X.tipOn);
-    };
-    bar.appendChild(c);
-  })(i);
-  if (isToday) { var n = el('div', 'now'); n.style.left = 'calc(' + (kMin(Date.now()) / 1440 * 100) + '% - 1px)'; bar.appendChild(n); }
-  box.appendChild(bar);
-  var ax = el('div', 'axis');
-  for (var h = 0; h <= 24; h += 3) { var sp = el('span', '', pad(h)); sp.style.left = (h / 24 * 100) + '%'; ax.appendChild(sp); }
-  for (var k = 1; k < 24; k++) { if (k % 3) { var tk = el('i'); tk.style.left = (k / 24 * 100) + '%'; ax.appendChild(tk); } }
-  box.appendChild(ax);
+  var tip = el('div', 'tip', '&nbsp;');
+  if (view === 'dial') {
+    box.appendChild(dial(s, isToday, tip, offN));
+  } else {
+    var bar = el('div', 'bar');
+    for (var i = 0; i < 48; i++) (function (i) {
+      var ch = s.charAt(i), c = el('div', 'c ' + (ch === '0' ? 'o' : ch === 'm' ? 'm' : ''));
+      c.onclick = function () {
+        Array.prototype.forEach.call(bar.children, function (x) { x.classList.remove('sel'); });
+        c.classList.add('sel');
+        tip.textContent = clock(i) + '–' + clock(i + 1) + ' · ' + (ch === '0' ? X.tipOff : ch === 'm' ? X.tipMaybe : X.tipOn);
+      };
+      bar.appendChild(c);
+    })(i);
+    if (isToday) { var n = el('div', 'now'); n.style.left = 'calc(' + (kMin(Date.now()) / 1440 * 100) + '% - 1px)'; bar.appendChild(n); }
+    box.appendChild(bar);
+    var ax = el('div', 'axis');
+    for (var h = 0; h <= 24; h += 3) { var sp = el('span', '', pad(h)); sp.style.left = (h / 24 * 100) + '%'; ax.appendChild(sp); }
+    for (var k = 1; k < 24; k++) { if (k % 3) { var tk = el('i'); tk.style.left = (k / 24 * 100) + '%'; ax.appendChild(tk); } }
+    box.appendChild(ax);
+    box.appendChild(slotGrid(s, isToday, tip));
+  }
   box.appendChild(tip);
   var list = el('div', 'list'), any = false;
   runs(s, '0').forEach(function (r) { any = true; list.appendChild(el('div', 'row', '<span class="chip">OFF</span>' + clock(r[0]) + '–' + clock(r[1]) + '<em>' + dur((r[1] - r[0]) * 30) + '</em>')); });
@@ -216,18 +313,48 @@ function hero(s) {
   return h;
 }
 
+function addForm() {
+  var box = el('div', 'card');
+  box.appendChild(el('div', 'where', '<b>' + X.add + '</b>'));
+  box.appendChild(el('p', 'hint', X.open));
+  var f = el('div', 'form'), rs = el('select'), qs = el('select'), nm = el('input'), ok = el('button', 'btn', X.save);
+  Object.keys(REGIONS).forEach(function (r) { var o = el('option', '', esc(L === 'uk' ? REGIONS[r].ua : REGIONS[r].n)); o.value = r; rs.appendChild(o); });
+  nm.placeholder = X.name; nm.maxLength = 30; ok.disabled = true;
+  function fill() {
+    qs.innerHTML = '<option value="">' + X.loadq + '</option>'; ok.disabled = true;
+    load(rs.value).then(function (d) {
+      cache[rs.value] = d;
+      var dd = d && days(d), src = dd && (dd.today || dd.tomorrow), list = src ? Object.keys(src.q).sort(function (a, b) { return parseFloat(a) - parseFloat(b); }) : [];
+      qs.innerHTML = '<option value="">' + X.pickq + '</option>' + list.map(function (q) { return '<option>' + esc(q) + '</option>'; }).join('');
+    });
+  }
+  rs.onchange = fill; qs.onchange = function () { ok.disabled = !qs.value; };
+  ok.onclick = function () {
+    objs.push({n: nm.value.trim() || (L === 'uk' ? 'Дім' : 'Дом'), r: rs.value, q: qs.value});
+    keep(); sel = objs.length - 1; adding = false; render(); refresh();
+  };
+  [rs, qs, nm, ok].forEach(function (x) { f.appendChild(x); });
+  box.appendChild(f);
+  if (objs.length) { var c = el('button', 'link', '✕'); c.onclick = function () { adding = false; render(); }; box.appendChild(c); }
+  setTimeout(fill, 0);
+  return box;
+}
+
 function render() {
   var main = document.getElementById('main'), tabs = document.getElementById('tabs');
   document.getElementById('sub').textContent = X.sub;
-  if (!objs.length) { tabs.innerHTML = ''; main.innerHTML = '<div class="empty">' + X.open + '</div>'; return; }
+  if (!objs.length) adding = true;
   tabs.innerHTML = '';
-  if (objs.length > 1) objs.forEach(function (o, i) {
-    var b = el('button', 'tab', esc(o.n)); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', i === sel);
-    b.onclick = function () { sel = i; render(); };
+  objs.forEach(function (o, i) {
+    var b = el('button', 'tab', esc(o.n)); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', !adding && i === sel);
+    b.onclick = function () { sel = i; adding = false; render(); };
     tabs.appendChild(b);
   });
-  var o = objs[sel], reg = REGIONS[o.r], d = cache[o.r];
+  if (objs.length && objs.length < 5) { var pb = el('button', 'tab', X.plus); pb.setAttribute('aria-selected', adding); pb.onclick = function () { adding = true; render(); }; tabs.appendChild(pb); }
   main.innerHTML = '';
+  if (adding) { main.appendChild(addForm()); document.getElementById('foot').innerHTML = X.src; return; }
+  if (sel >= objs.length) sel = 0;
+  var o = objs[sel], reg = REGIONS[o.r], d = cache[o.r];
   var card = el('div', 'card');
   card.appendChild(el('div', 'where', '<b>' + esc(o.n) + '</b><span>' + esc(L === 'uk' ? reg.ua : reg.n) + ' · ' + X.q + esc(o.q) + '</span>'));
   if (o.a) card.appendChild(el('div', 'where', '<span>📍 ' + esc(o.a) + '</span>'));
@@ -237,26 +364,33 @@ function render() {
     var dd = days(d), t = dd.today && dd.today.q[o.q], tm = dd.tomorrow && dd.tomorrow.q[o.q];
     var age = (Date.parse(kDate(Date.now()) + 'T00:00:00Z') + kMin(Date.now()) * 60000 - factTime(d)) / 60000;
     if (t) card.appendChild(hero(t));
+    var sg = el('div', 'seg-ctl');
+    [['bar', X.segBar], ['dial', X.segDial]].forEach(function (v) {
+      var b = el('button', '', v[1]); b.setAttribute('aria-pressed', view === v[0]);
+      b.onclick = function () { view = v[0]; try { localStorage.setItem('svitlo-view', view); } catch (e) {} render(); };
+      sg.appendChild(b);
+    });
+    card.appendChild(sg);
     if (factTime(d) && age > 180) main.appendChild(el('div', 'warn', '⚠️ ' + X.stale));
     card.appendChild(dayBlock(X.today, t, dd.today ? dd.today.date.slice(8) + '.' + dd.today.date.slice(5, 7) : '', true));
     card.appendChild(dayBlock(X.tomorrow, tm, dd.tomorrow ? dd.tomorrow.date.slice(8) + '.' + dd.tomorrow.date.slice(5, 7) : '', false));
     card.appendChild(el('div', 'legend', '<span><i></i>' + X.legOn + '</span><span><i class="o"></i>' + X.legOff + '</span><span><i class="m"></i>' + X.legMaybe + '</span>'));
   }
+  var rm = el('button', 'link', X.del);
+  rm.onclick = function () { objs.splice(sel, 1); keep(); sel = 0; render(); };
+  card.appendChild(rm);
   main.appendChild(card);
   var d2 = cache[o.r];
   document.getElementById('foot').innerHTML = (d2 && d2.fact && d2.fact.update ? X.upd + esc(d2.fact.update) + ' · ' : '') + (lastLoad ? X.chk + Math.max(0, Math.round((Date.now() - lastLoad) / 60000)) + X.m + X.ago : '') + '<br>' + X.src;
 }
 
 function refresh() {
-  var need = {}; objs.forEach(function (o) { need[o.r] = true; });
+  var need = {}; if (!objs.length) return Promise.resolve(); objs.forEach(function (o) { need[o.r] = true; });
   return Promise.all(Object.keys(need).map(function (r) { return load(r).then(function (d) { cache[r] = d; }); })).then(function () { lastLoad = Date.now(); render(); });
 }
 document.getElementById('refresh').onclick = function () { refresh(); };
 applyTheme();
-render();
-refresh();
-setInterval(refresh, 60000);
-setInterval(render, 30000);
+boot();
 </script>
 </body>
 </html>
