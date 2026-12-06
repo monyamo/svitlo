@@ -7,14 +7,14 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{
-  --bg:#f5f2ec; --card:#ffffff; --ink:#1c2230; --muted:#6c7488; --line:#e7e2d8;
-  --on:#f4b400; --off:#2d3b6b; --maybe:#9aa5bd; --cell-off:#e8ebf3; --ok:#1f9d63; --bad:#d6453d;
-  --chip:#eef0f6; --shadow:0 1px 2px rgba(28,34,48,.06),0 8px 24px rgba(28,34,48,.06);
+  --bg:#eef4f0; --card:#ffffff; --ink:#0e1712; --muted:#66786d; --line:#dbe6df;
+  --on:#16a34a; --off:#111a15; --maybe:#9db0a5; --cell-off:#e3ece6; --ok:#16a34a; --bad:#d6453d;
+  --chip:#e8f0ea; --shadow:0 1px 2px rgba(14,23,18,.06),0 8px 24px rgba(14,23,18,.06);
 }
 :root[data-theme="dark"]{
-  --bg:#0d1220; --card:#161d30; --ink:#e9edf7; --muted:#8e98b3; --line:#232c45;
-  --on:#ffc53d; --off:#4a5d9c; --maybe:#6b7691; --cell-off:#232c45; --ok:#3ddc97; --bad:#ff6b61;
-  --chip:#1f2842; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+  --bg:#060a08; --card:#0f1813; --ink:#f2f7f4; --muted:#8a9b91; --line:#1b2a22;
+  --on:#22c55e; --off:#2a3830; --maybe:#5c6e64; --cell-off:#1b2a22; --ok:#34d399; --bad:#ff6b61;
+  --chip:#16241c; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -148,7 +148,7 @@ function applyTheme() {
   var dark = mode === 'dark' || (mode === 'auto' && ((tg && tg.colorScheme === 'dark') || (!tg && matchMedia('(prefers-color-scheme: dark)').matches)));
   document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
   document.getElementById('theme').textContent = mode === 'auto' ? '◐' : dark ? '☾' : '☀';
-  if (tg) { try { tg.setHeaderColor(dark ? '#0d1220' : '#f5f2ec'); tg.setBackgroundColor(dark ? '#0d1220' : '#f5f2ec'); } catch (e) {} }
+  if (tg) { try { tg.setHeaderColor(dark ? '#060a08' : '#eef4f0'); tg.setBackgroundColor(dark ? '#060a08' : '#eef4f0'); } catch (e) {} }
 }
 document.getElementById('theme').onclick = function () {
   mode = mode === 'auto' ? 'light' : mode === 'light' ? 'dark' : 'auto';
